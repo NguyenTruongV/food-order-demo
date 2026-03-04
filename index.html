@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Luồng Đặt Đồ Ăn</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f4f4f4;
+    padding:20px;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+}
+.screen{ display:none; }
+.active{ display:block; }
+
+.food-card{
+    background:white;
+    padding:15px;
+    margin:20px 0;
+    border-radius:12px;
+    display:flex;
+    gap:20px;
+    align-items:center;
+}
+
+.food-card img{
+    width:150px;
+    height:110px;
+    object-fit:cover;
+    border-radius:10px;
+}
+
+.quantity-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:10px;
+}
+
+.qty-btn{
+    width:30px;
+    height:30px;
+    border:none;
+    background:#28a745;
+    color:white;
+    font-size:18px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.price{
+    font-weight:bold;
+    margin-top:8px;
+}
+
+button{
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.next-btn{ background:#007bff; color:white;}
+.pay-btn{ background:#ff5722; color:white;}
+
+input{
+    padding:8px;
+    margin:5px 0;
+    width:100%;
+}
+
+.error{
+    color:red;
+    font-size:13px;
+}
+.box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- SCREEN 1: MENU -->
+<div id="menuScreen" class="screen active">
+<h2>🍔 Chọn Món Ăn</h2>
+
+<div class="food-card">
+<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd">
+<div>
+<h3>Burger - 50.000đ</h3>
+<div class="quantity-box">
+<button class="qty-btn" onclick="changeQty('burger',-1)">-</button>
+<span id="burgerQty">0</span>
+<button class="qty-btn" onclick="changeQty('burger',1)">+</button>
+</div>
+<div class="price">Thành tiền: <span id="burgerTotal">0</span> đ</div>
+</div>
+</div>
+
+<div class="food-card">
+<img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65">
+<div>
+<h3>Pizza - 120.000đ</h3>
+<div class="quantity-box">
+<button class="qty-btn" onclick="changeQty('pizza',-1)">-</button>
+<span id="pizzaQty">0</span>
+<button class="qty-btn" onclick="changeQty('pizza',1)">+</button>
+</div>
+<div class="price">Thành tiền: <span id="pizzaTotal">0</span> đ</div>
+</div>
+</div>
+
+<h3>Tổng đơn hàng: <span id="grandTotal">0</span> đ</h3>
+<button class="next-btn" onclick="goToInfo()">Đặt ngay</button>
+</div>
+
+
+<!-- SCREEN 2: INFO -->
+<div id="infoScreen" class="screen">
+<h2>📝 Nhập Thông Tin</h2>
+<div class="box">
+
+<input type="text" id="name" placeholder="Họ tên">
+<div class="error" id="nameError"></div>
+
+<input type="text" id="phone" placeholder="SĐT">
+<div class="error" id="phoneError"></div>
+
+<input type="text" id="email" placeholder="Email">
+<div class="error" id="emailError"></div>
+
+<input type="text" id="address" placeholder="Địa chỉ">
+<div class="error" id="addressError"></div>
+
+<button class="next-btn" onclick="validateAndNext()">Tiếp tục</button>
+</div>
+</div>
+
+
+<!-- SCREEN 3: CHECKOUT -->
+<div id="checkoutScreen" class="screen">
+<h2>💳 Xác Nhận Thanh Toán</h2>
+
+<div id="orderSummary"></div>
+
+<h3>Tổng thanh toán: <span id="finalTotal">0</span> đ</h3>
+
+<button class="pay-btn" onclick="pay()">Thanh toán</button>
+</div>
+
+</div>
+
+<script>
+let prices={ burger:50000, pizza:120000 };
+let cart={ burger:0, pizza:0 };
+
+function showScreen(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function changeQty(item,amount){
+cart[item]+=amount;
+if(cart[item]<0) cart[item]=0;
+
+document.getElementById(item+"Qty").innerText=cart[item];
+document.getElementById(item+"Total").innerText=
+(cart[item]*prices[item]).toLocaleString();
+
+updateTotal();
+}
+
+function updateTotal(){
+let total=(cart.burger*prices.burger)+(cart.pizza*prices.pizza);
+document.getElementById("grandTotal").innerText=total.toLocaleString();
+}
+
+function goToInfo(){
+if(cart.burger+cart.pizza===0){
+alert("Bạn chưa chọn món!");
+return;
+}
+showScreen("infoScreen");
+}
+
+function validateAndNext(){
+let name=nameInput=document.getElementById("name").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let email=document.getElementById("email").value.trim();
+let address=document.getElementById("address").value.trim();
+
+document.querySelectorAll(".error").forEach(e=>e.innerText="");
+
+let valid=true;
+
+if(name===""){
+document.getElementById("nameError").innerText="Không được để trống";
+valid=false;
+}
+
+if(!/^[0-9]{10}$/.test(phone)){
+document.getElementById("phoneError").innerText="SĐT phải 10 số";
+valid=false;
+}
+
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+document.getElementById("emailError").innerText="Email không hợp lệ";
+valid=false;
+}
+
+if(address===""){
+document.getElementById("addressError").innerText="Không được để trống";
+valid=false;
+}
+
+if(!valid) return;
+
+let total=(cart.burger*prices.burger)+(cart.pizza*prices.pizza);
+
+let summary=document.getElementById("orderSummary");
+summary.innerHTML="<h4>Đơn hàng:</h4>";
+if(cart.burger>0)
+summary.innerHTML+=`Burger x ${cart.burger}<br>`;
+if(cart.pizza>0)
+summary.innerHTML+=`Pizza x ${cart.pizza}<br>`;
+
+document.getElementById("finalTotal").innerText=total.toLocaleString();
+
+showScreen("checkoutScreen");
+}
+
+function pay(){
+alert("Thanh toán thành công!");
+location.reload();
+}
+</script>
+
+</body>
+</html>
