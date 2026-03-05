@@ -2,131 +2,134 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Luồng Đặt Đồ Ăn</title>
+<title>Food Order Demo</title>
 
 <style>
 body{
-    font-family: Arial;
-    background:#f4f4f4;
-    padding:20px;
+font-family:Arial;
+background:#f4f4f4;
+padding:20px;
 }
-.container{
-    max-width:900px;
-    margin:auto;
-}
-.screen{ display:none; }
-.active{ display:block; }
 
+.container{
+max-width:900px;
+margin:auto;
+}
+.apply-btn{
+    background: linear-gradient(135deg,#ff7a18,#ff5722);
+    color:white;
+    border:none;
+    padding:10px 16px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:all 0.3s ease;
+    box-shadow:0 4px 8px rgba(0,0,0,0.15);
+}
+
+.apply-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 12px rgba(0,0,0,0.2);
+    background: linear-gradient(135deg,#ff8a30,#ff7043);
+}
+
+.apply-btn:active{
+    transform:scale(0.95);
+}
 .food-card{
-    background:white;
-    padding:15px;
-    margin:20px 0;
-    border-radius:12px;
-    display:flex;
-    gap:20px;
-    align-items:center;
+background:white;
+padding:15px;
+margin:15px 0;
+border-radius:10px;
+display:flex;
+gap:20px;
+align-items:center;
 }
 
 .food-card img{
-    width:150px;
-    height:110px;
-    object-fit:cover;
-    border-radius:10px;
+width:140px;
+height:100px;
+object-fit:cover;
+border-radius:8px;
 }
 
 .quantity-box{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-top:10px;
+display:flex;
+align-items:center;
+gap:10px;
+margin-top:10px;
 }
 
 .qty-btn{
-    width:30px;
-    height:30px;
-    border:none;
-    background:#28a745;
-    color:white;
-    font-size:18px;
-    border-radius:6px;
-    cursor:pointer;
+width:30px;
+height:30px;
+border:none;
+background:#28a745;
+color:white;
+font-size:18px;
+border-radius:6px;
+cursor:pointer;
 }
 
 .price{
-    font-weight:bold;
-    margin-top:8px;
+font-weight:bold;
+}
+
+input{
+padding:8px;
+margin:6px 0;
+width:100%;
 }
 
 button{
-    padding:8px 12px;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
+padding:8px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
 }
 
-.next-btn{ background:#007bff; color:white;}
-.pay-btn{ background:#ff5722; color:white;}
-
-input{
-    padding:8px;
-    margin:5px 0;
-    width:100%;
+.pay-btn{
+background:#ff5722;
+color:white;
 }
 
 .error{
-    color:red;
-    font-size:13px;
+color:red;
+font-size:13px;
 }
-.box{
-    background:white;
-    padding:20px;
-    border-radius:10px;
+
+.search{
+padding:10px;
+width:100%;
+margin-bottom:20px;
 }
 </style>
+
 </head>
 
 <body>
+
 <div class="container">
 
-<!-- SCREEN 1: MENU -->
-<div id="menuScreen" class="screen active">
-<h2>🍔 Chọn Món Ăn</h2>
+<h2>🍔 Đặt Đồ Ăn Online</h2>
 
-<div class="food-card">
-<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd">
-<div>
-<h3>Burger - 50.000đ</h3>
-<div class="quantity-box">
-<button class="qty-btn" onclick="changeQty('burger',-1)">-</button>
-<span id="burgerQty">0</span>
-<button class="qty-btn" onclick="changeQty('burger',1)">+</button>
-</div>
-<div class="price">Thành tiền: <span id="burgerTotal">0</span> đ</div>
-</div>
-</div>
+<input class="search" type="text" id="search" placeholder="Tìm món ăn..." onkeyup="searchFood()">
 
-<div class="food-card">
-<img src="https://images.unsplash.com/photo-1594007654729-407eedc4be65">
-<div>
-<h3>Pizza - 120.000đ</h3>
-<div class="quantity-box">
-<button class="qty-btn" onclick="changeQty('pizza',-1)">-</button>
-<span id="pizzaQty">0</span>
-<button class="qty-btn" onclick="changeQty('pizza',1)">+</button>
-</div>
-<div class="price">Thành tiền: <span id="pizzaTotal">0</span> đ</div>
-</div>
-</div>
+<div id="menu"></div>
 
-<h3>Tổng đơn hàng: <span id="grandTotal">0</span> đ</h3>
-<button class="next-btn" onclick="goToInfo()">Đặt ngay</button>
-</div>
+<h3>Tổng tiền: <span id="total">0</span> đ</h3>
 
+<h3>Mã giảm giá</h3>
+<input type="text" id="coupon" placeholder="Nhập mã (SALE10)">
+<button class="apply-btn" onclick="applyDiscount()">
+🎟 Áp dụng mã
+</button>
 
-<!-- SCREEN 2: INFO -->
-<div id="infoScreen" class="screen">
-<h2>📝 Nhập Thông Tin</h2>
-<div class="box">
+<h3>Sau giảm: <span id="finalTotal">0</span> đ</h3>
+
+<hr>
+
+<h2>Thông tin thanh toán</h2>
 
 <input type="text" id="name" placeholder="Họ tên">
 <div class="error" id="nameError"></div>
@@ -140,59 +143,113 @@ input{
 <input type="text" id="address" placeholder="Địa chỉ">
 <div class="error" id="addressError"></div>
 
-<button class="next-btn" onclick="validateAndNext()">Tiếp tục</button>
-</div>
-</div>
+<button class="pay-btn" onclick="checkout()">Thanh toán</button>
 
-
-<!-- SCREEN 3: CHECKOUT -->
-<div id="checkoutScreen" class="screen">
-<h2>💳 Xác Nhận Thanh Toán</h2>
-
-<div id="orderSummary"></div>
-
-<h3>Tổng thanh toán: <span id="finalTotal">0</span> đ</h3>
-
-<button class="pay-btn" onclick="pay()">Thanh toán</button>
-</div>
+<h3 id="success" style="color:green"></h3>
 
 </div>
 
 <script>
-let prices={ burger:50000, pizza:120000 };
-let cart={ burger:0, pizza:0 };
 
-function showScreen(id){
-document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-document.getElementById(id).classList.add("active");
+let foods=[
+{ id:"burger", name:"Burger", price:50000, img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd"},
+{ id:"pizza", name:"Pizza", price:120000, img:"https://images.unsplash.com/photo-1594007654729-407eedc4be65"},
+{ id:"fries", name:"Khoai tây chiên", price:30000, img:"https://images.unsplash.com/photo-1541592106381-b31e9677c0e5"},
+{ id:"cola", name:"Coca Cola", price:15000, img:"https://images.unsplash.com/photo-1581636625402-29b2a704ef13"}
+];
+
+let cart={};
+let discount=0;
+
+function renderMenu(list){
+
+let html="";
+
+list.forEach(food=>{
+
+if(!cart[food.id]) cart[food.id]=0;
+
+html+=`
+<div class="food-card">
+<img src="${food.img}">
+<div>
+<h3>${food.name}</h3>
+<div class="price">${food.price.toLocaleString()} đ</div>
+
+<div class="quantity-box">
+<button class="qty-btn" onclick="changeQty('${food.id}',-1)">-</button>
+<span id="${food.id}Qty">${cart[food.id]}</span>
+<button class="qty-btn" onclick="changeQty('${food.id}',1)">+</button>
+</div>
+
+</div>
+</div>
+`;
+
+});
+
+document.getElementById("menu").innerHTML=html;
+
 }
 
-function changeQty(item,amount){
-cart[item]+=amount;
-if(cart[item]<0) cart[item]=0;
+function changeQty(id,amount){
 
-document.getElementById(item+"Qty").innerText=cart[item];
-document.getElementById(item+"Total").innerText=
-(cart[item]*prices[item]).toLocaleString();
+cart[id]+=amount;
+
+if(cart[id]<0) cart[id]=0;
+
+document.getElementById(id+"Qty").innerText=cart[id];
 
 updateTotal();
+
 }
 
 function updateTotal(){
-let total=(cart.burger*prices.burger)+(cart.pizza*prices.pizza);
-document.getElementById("grandTotal").innerText=total.toLocaleString();
+
+let total=0;
+
+foods.forEach(food=>{
+total+=cart[food.id]*food.price;
+});
+
+document.getElementById("total").innerText=total.toLocaleString();
+
+let final=total-(total*discount);
+
+document.getElementById("finalTotal").innerText=Math.max(final,0).toLocaleString();
+
 }
 
-function goToInfo(){
-if(cart.burger+cart.pizza===0){
-alert("Bạn chưa chọn món!");
-return;
+function applyCoupon(){
+
+let code=document.getElementById("coupon").value;
+
+if(code==="SALE10"){
+discount=0.1;
+alert("Áp dụng giảm 10%");
 }
-showScreen("infoScreen");
+else{
+discount=0;
+alert("Mã không hợp lệ");
 }
 
-function validateAndNext(){
-let name=nameInput=document.getElementById("name").value.trim();
+updateTotal();
+
+}
+
+function searchFood(){
+
+let key=document.getElementById("search").value.toLowerCase();
+
+let filtered=foods.filter(f=>f.name.toLowerCase().includes(key));
+
+renderMenu(filtered);
+
+}
+
+function checkout(){
+
+let name=document.getElementById("name").value.trim();
 let phone=document.getElementById("phone").value.trim();
 let email=document.getElementById("email").value.trim();
 let address=document.getElementById("address").value.trim();
@@ -211,7 +268,7 @@ document.getElementById("phoneError").innerText="SĐT phải 10 số";
 valid=false;
 }
 
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
 document.getElementById("emailError").innerText="Email không hợp lệ";
 valid=false;
 }
@@ -221,26 +278,24 @@ document.getElementById("addressError").innerText="Không được để trống
 valid=false;
 }
 
+let total=0;
+foods.forEach(food=>{
+total+=cart[food.id]*food.price;
+});
+
+if(total===0){
+alert("Bạn chưa chọn món!");
+return;
+}
+
 if(!valid) return;
 
-let total=(cart.burger*prices.burger)+(cart.pizza*prices.pizza);
+document.getElementById("success").innerText="✅ Thanh toán thành công!";
 
-let summary=document.getElementById("orderSummary");
-summary.innerHTML="<h4>Đơn hàng:</h4>";
-if(cart.burger>0)
-summary.innerHTML+=`Burger x ${cart.burger}<br>`;
-if(cart.pizza>0)
-summary.innerHTML+=`Pizza x ${cart.pizza}<br>`;
-
-document.getElementById("finalTotal").innerText=total.toLocaleString();
-
-showScreen("checkoutScreen");
 }
 
-function pay(){
-alert("Thanh toán thành công!");
-location.reload();
-}
+renderMenu(foods);
+
 </script>
 
 </body>
